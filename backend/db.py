@@ -119,6 +119,50 @@ CREATE TABLE IF NOT EXISTS audit_log (
     detail TEXT,
     created_at TEXT NOT NULL
 );
+
+-- 坞检快照表：作废闸键只追加、拒回刷（见下方 trigger）。
+CREATE TABLE IF NOT EXISTS dock_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ship_id INTEGER NOT NULL REFERENCES ships(id),
+    gate_key TEXT NOT NULL UNIQUE,
+    cert_no TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    fingerprint TEXT NOT NULL,
+    snapshot_kind TEXT NOT NULL DEFAULT 'void_gate',
+    actor TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+-- 旁路作废影账册：双写两轨（灵/影），只读禁并轨、禁回灌。
+CREATE TABLE IF NOT EXISTS void_shadow_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ship_id INTEGER NOT NULL REFERENCES ships(id),
+    cert_no TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    gate_key TEXT NOT NULL,
+    void_reason TEXT,
+    actor TEXT NOT NULL,
+    track TEXT NOT NULL DEFAULT 'shadow',
+    created_at TEXT NOT NULL
+);
+
+CREATE TRIGGER IF NOT EXISTS dock_snapshots_no_update
+BEFORE UPDATE ON dock_snapshots
+BEGIN
+    SELECT RAISE(ABORT, '坞检快照拒回刷：作废闸键只可追加');
+END;
+
+CREATE TRIGGER IF NOT EXISTS dock_snapshots_no_delete
+BEFORE DELETE ON dock_snapshots
+BEGIN
+    SELECT RAISE(ABORT, '坞检快照拒回刷：作废闸键只可追加');
+END;
+
+CREATE TRIGGER IF NOT EXISTS void_shadow_ledger_no_update
+BEFORE UPDATE ON void_shadow_ledger
+BEGIN
+    SELECT RAISE(ABORT, '旁路影帐册禁回灌：只可追加');
+END;
 """
 
 

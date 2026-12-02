@@ -15,8 +15,21 @@ from services.dock_intake import advance_application, create_application, list_a
 from services.exit_survey import complete_survey, create_survey, list_surveys
 from services.hull_thickness import list_readings, record_reading, thickness_alert_board
 from services.repair_ticket import close_work_order, list_work_orders, open_work_order
-from services.seaworth_cert import create_draft, issue_formal_from_draft, list_certificates
-from services.ship_registry import create_ship, get_ship, list_ships, ship_summary, update_ship_status
+from services.seaworth_cert import (
+    cert_overview,
+    create_draft,
+    issue_formal_from_draft,
+    list_certificates,
+    void_certificate,
+)
+from services.ship_registry import (
+    create_ship,
+    get_ship,
+    list_ships,
+    ship_overview_cards,
+    ship_summary,
+    update_ship_status,
+)
 
 
 async def _parse_json(request: Request) -> dict[str, Any]:
@@ -165,6 +178,31 @@ async def certs_list(request: Request) -> JSONResponse:
     return JSONResponse({"items": list_certificates(sid)})
 
 
+async def certs_overview(request: Request) -> JSONResponse:
+    """总览改读旁路作废指纹集：有效/旁影/草案三栏单列，联查禁并轨。"""
+    ship_id = request.query_params.get("ship_id")
+    if not ship_id:
+        return JSONResponse({"error": "须指定 ship_id"}, status_code=400)
+    return JSONResponse(cert_overview(int(ship_id)))
+
+
+async def certs_void(request: Request) -> JSONResponse:
+    denied = await _write_guard(request)
+    if denied:
+        return denied
+    payload = await _parse_json(request)
+    try:
+        result = void_certificate(
+            int(payload["ship_id"]),
+            str(payload["cert_no"]),
+            str(payload.get("reason", "作废联剔")),
+            audit_actor(request),
+        )
+    except (KeyError, ValueError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({"ok": True, "item": result})
+
+
 async def certs_draft(request: Request) -> JSONResponse:
     denied = await _write_guard(request)
     if denied:
@@ -242,6 +280,7 @@ async def dashboard(request: Request) -> JSONResponse:
     return JSONResponse(
         {
             "ship_status_breakdown": ship_summary(),
+            "ship_overview_cards": ship_overview_cards(),
             "thickness_alerts": thickness_alert_board(),
         }
     )
@@ -265,6 +304,8 @@ api_routes = [
     Route("/api/work-orders", workorders_create, methods=["POST"]),
     Route("/api/work-orders/{wo_id:int}/close", workorders_close, methods=["POST"]),
     Route("/api/certificates", certs_list, methods=["GET"]),
+    Route("/api/certificates/overview", certs_overview, methods=["GET"]),
+    Route("/api/certificates/void", certs_void, methods=["POST"]),
     Route("/api/certificates/draft", certs_draft, methods=["POST"]),
     Route("/api/certificates/draft/{draft_id:int}/issue", certs_issue, methods=["POST"]),
     Route("/api/vault", vault_list, methods=["GET"]),

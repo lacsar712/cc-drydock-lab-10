@@ -57,6 +57,21 @@ body { margin: 0; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; color:
 .flash-err { background: #fde8e8; color: var(--danger); }
 .chain-note { font-size: 0.9rem; line-height: 1.55; color: #556677; margin: 0.35rem 0; }
 .table-host { overflow-x: auto; }
+.quota-bar { margin-bottom: 0.85rem; }
+.quota-label { font-size: 0.9rem; color: var(--steel-blue); margin-bottom: 0.35rem; }
+.quota-track { height: 12px; background: #dde8f2; border-radius: 999px; overflow: hidden; }
+.quota-fill { height: 100%; background: linear-gradient(90deg, var(--steel-blue), var(--steel-blue-light)); }
+.track-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.track-column { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; background: #fbfdff; }
+.track-column h3 { margin: 0 0 0.55rem; font-size: 0.95rem; }
+.track-valid h3 { color: var(--ok); }
+.track-shadow h3 { color: var(--danger); }
+.track-empty { color: #7a8a99; font-size: 0.88rem; margin: 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.overview-card { border: 1px solid var(--border); border-left: 4px solid var(--steel-blue); border-radius: 6px; padding: 0.75rem 0.9rem; background: #fff; }
+.overview-card h3 { margin: 0 0 0.4rem; font-size: 0.98rem; color: var(--steel-blue); }
+.overview-card p { margin: 0.2rem 0; font-size: 0.86rem; color: #4a5f73; }
+.overview-card .card-shadow { color: var(--danger); }
 .dock-status-在港待坞 { border-left: 4px solid var(--steel-blue); padding-left: 0.5rem; }
 .dock-status-坞内检修 { border-left: 4px solid var(--steel-blue); padding-left: 0.5rem; }
 .dock-status-适航待证 { border-left: 4px solid var(--steel-blue); padding-left: 0.5rem; }

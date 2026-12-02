@@ -12,7 +12,11 @@
     });
   }
   function render() {
-    loadRows().then(function (items) {
+    Promise.all([
+      loadRows(),
+      UI.apiGet("/api/dashboard").catch(function () { return {}; }),
+    ]).then(function (results) {
+      var items = results[0] || [];
       UI.renderTable("data-table", [
         { key: 'ship_name', label: '船名' },
         { key: 'imo_code', label: 'IMO' },
@@ -20,6 +24,12 @@
         { key: 'dock_status', label: '坞修状态' },
         { key: 'gross_tonnage', label: '总吨' },
       ], items);
+      var cards = (results[1] && results[1].ship_overview_cards) || [];
+      var panel = document.getElementById("card-panel");
+      if (panel && cards.length) {
+        panel.classList.remove("hidden");
+        UI.renderCards("overview-cards", cards);
+      }
     }).catch(function (err) {
       UI.flash(err.message || "加载失败", true);
     });

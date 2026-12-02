@@ -235,3 +235,33 @@ def seed_data() -> None:
             ("system", "seed", "drydock", 0, "坞检台种子加载完成", _ts(-200)),
         )
         _ = draft_cert
+
+    _seed_void_gate(ship_ids[3])
+
+
+def _seed_void_gate(ship_id: int) -> None:
+    """恒岳粮运旧正式证走作废联剔总览闸，写入坞检快照并留旁影。
+
+    幂等：已留闸键/旁影者跳过，避免重复追加。
+    """
+    from services import cert_gate
+
+    with connect() as conn:
+        formal = fetch_one(
+            conn,
+            """
+            SELECT cert_no FROM seaworth_certificates
+            WHERE ship_id = ? AND status = '正式'
+            ORDER BY id
+            """,
+            (ship_id,),
+        )
+        if not formal:
+            return
+        cert_gate.void_exclude(
+            conn,
+            int(ship_id),
+            formal["cert_no"],
+            "恒岳粮运作废联剔：旧正式证不计入总览有效额度",
+            "dispatcher",
+        )

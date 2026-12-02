@@ -28,6 +28,24 @@ tpl = """<!DOCTYPE html>
       <p id="session-banner" class="session-banner">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash-bar hidden"></div>
+    <section id="overview-panel" class="panel hidden">
+      <h2>总览额度条</h2>
+      <div id="quota-bar" class="quota-bar"></div>
+      <div class="track-columns">
+        <div class="track-column track-valid">
+          <h3>有效证（额度只跟此轨）</h3>
+          <div id="valid-track" class="track-host"></div>
+        </div>
+        <div class="track-column track-shadow">
+          <h3>作废旁影（旁路单列）</h3>
+          <div id="shadow-track" class="track-host"></div>
+        </div>
+      </div>
+    </section>
+    <section id="card-panel" class="panel hidden">
+      <h2>名册总览卡片</h2>
+      <div id="overview-cards" class="card-grid"></div>
+    </section>
     <section class="panel">
       <h2>当前数据</h2>
       <div id="data-table" class="table-host"></div>

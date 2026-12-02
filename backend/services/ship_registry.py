@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from db import connect, execute, fetch_all, fetch_one
+from services import cert_gate
 
 
 def list_ships(status: str | None = None) -> list[dict[str, Any]]:
@@ -79,3 +80,27 @@ def ship_summary() -> list[dict[str, Any]]:
             FROM ships GROUP BY dock_status ORDER BY cnt DESC
             """,
         )
+
+
+def ship_overview_cards() -> list[dict[str, Any]]:
+    """名册总览卡片：按作废证联剔总览闸口径展示有效/旁影/额度。"""
+    cards: list[dict[str, Any]] = []
+    for ship in list_ships():
+        ship_id = int(ship["id"])
+        overview = cert_gate.cert_overview(ship_id)
+        cards.append(
+            {
+                "ship_id": ship_id,
+                "ship_name": ship["ship_name"],
+                "imo_code": ship["imo_code"],
+                "dock_status": ship["dock_status"],
+                "cert_valid_count": overview["valid_count"],
+                "cert_shadow_count": overview["shadow_count"],
+                "cert_draft_count": overview["draft_count"],
+                "cert_quota": overview["quota"],
+                "cert_quota_used": overview["quota_used"],
+                "cert_quota_remaining": overview["quota_remaining"],
+                "cert_tracks_separate": overview["tracks_separate"],
+            }
+        )
+    return cards

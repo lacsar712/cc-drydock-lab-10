@@ -8,7 +8,7 @@ from typing import Any
 from db import connect, execute, fetch_all, fetch_one
 from services.hull_thickness import list_readings
 from services.repair_ticket import list_work_orders
-from services.seaworth_cert import list_certificates
+from services.seaworth_cert import cert_overview
 
 
 def list_surveys(ship_id: int | None = None) -> list[dict[str, Any]]:
@@ -28,8 +28,9 @@ def build_checklist(ship_id: int) -> dict[str, bool]:
     thickness_ok = all(r.get("verdict") != "不合格" for r in readings)
     open_wo = [w for w in list_work_orders(ship_id) if w.get("status") != "已关闭"]
     hull_ok = len(open_wo) == 0
-    certs = list_certificates(ship_id)
-    cert_ready = any(c.get("status") == "正式" for c in certs)
+    # 出坞贯验只认总览有效轨：作废影不得回灌为适航证（堵假绿）。
+    overview = cert_overview(ship_id)
+    cert_ready = overview["valid_count"] > 0
     return {
         "hull_repair": hull_ok,
         "thickness_ok": thickness_ok,

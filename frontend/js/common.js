@@ -114,6 +114,74 @@
     host.appendChild(table);
   }
 
+  function renderQuotaBar(targetId, overview) {
+    var host = document.getElementById(targetId);
+    if (!host) {
+      return;
+    }
+    var quota = Number(overview.quota || 0);
+    var used = Number(overview.quota_used || 0);
+    var remaining = Number(overview.quota_remaining || 0);
+    var pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
+    host.innerHTML = "";
+    var label = document.createElement("div");
+    label.className = "quota-label";
+    label.textContent =
+      "有效额度 " + used + " / " + quota + "（余 " + remaining + "）· 旁影 " +
+      Number(overview.shadow_count || 0) + " · 双计 " + Number(overview.double_count || 0);
+    var track = document.createElement("div");
+    track.className = "quota-track";
+    var fill = document.createElement("div");
+    fill.className = "quota-fill";
+    fill.style.width = pct + "%";
+    track.appendChild(fill);
+    host.appendChild(label);
+    host.appendChild(track);
+  }
+
+  function renderTrackList(targetId, columns, rows, emptyText) {
+    var host = document.getElementById(targetId);
+    if (!host) {
+      return;
+    }
+    if (!rows || !rows.length) {
+      host.innerHTML = '<p class="track-empty">' + (emptyText || "无记录") + "</p>";
+      return;
+    }
+    renderTable(targetId, columns, rows);
+  }
+
+  function renderCards(targetId, cards) {
+    var host = document.getElementById(targetId);
+    if (!host) {
+      return;
+    }
+    host.innerHTML = "";
+    (cards || []).forEach(function (card) {
+      var box = document.createElement("div");
+      box.className = "overview-card";
+      box.setAttribute("data-ship-id", String(card.ship_id));
+      var title = document.createElement("h3");
+      title.textContent = (card.ship_name || "") + " · " + (card.imo_code || "");
+      var status = document.createElement("p");
+      status.className = "card-status";
+      status.textContent = "坞修状态：" + (card.dock_status || "");
+      var quota = document.createElement("p");
+      quota.className = "card-quota";
+      quota.textContent =
+        "有效 " + card.cert_valid_count + " / 额度 " + card.cert_quota +
+        "（已用 " + card.cert_quota_used + "，余 " + card.cert_quota_remaining + "）";
+      var shadow = document.createElement("p");
+      shadow.className = "card-shadow";
+      shadow.textContent = "作废旁影 " + card.cert_shadow_count + " · 草案 " + card.cert_draft_count;
+      box.appendChild(title);
+      box.appendChild(status);
+      box.appendChild(quota);
+      box.appendChild(shadow);
+      host.appendChild(box);
+    });
+  }
+
   function flash(msg, isErr) {
     var bar = document.getElementById("flash-bar");
     if (!bar) {
@@ -161,6 +229,9 @@
     apiGet: apiGet,
     apiPost: apiPost,
     renderTable: renderTable,
+    renderQuotaBar: renderQuotaBar,
+    renderTrackList: renderTrackList,
+    renderCards: renderCards,
     flash: flash,
     statusPill: statusPill,
     currentPath: currentPath,
